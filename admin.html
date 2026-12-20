@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>অ্যাডমিন প্যানেল</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#150f33;--card:#221a4d;--line:#37296f;--ink:#f4f0ff;--mut:#a79fd0;--acc:#ffb21e;--ok:#2fd3a4;--bad:#ff6b81}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.mut{color:var(--mut)}
+#app{display:flex;min-height:100vh}
+aside{width:230px;background:#1c1542;border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:6px}
+aside h1{font-size:1.15rem;padding:0 10px 14px}
+aside button{background:none;border:0;text-align:left;padding:11px 12px;border-radius:10px;color:var(--mut);cursor:pointer}
+aside button.on{background:var(--card);color:var(--acc);font-weight:700}
+.top{display:none;position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px;align-items:center;gap:12px}
+.top button{background:none;border:0;font-size:1.6rem;cursor:pointer}
+section.pg{display:none}section.pg.on{display:block}
+main{flex:1;padding:24px;max-width:900px}
+h2{margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat b{display:block;font-size:1.8rem;color:var(--acc)}
+form,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+label{font-size:.9rem;color:var(--mut)}
+.btn{background:var(--acc);color:#2a1d00;border:0;border-radius:10px;padding:11px;font-weight:700;cursor:pointer}
+.sm{background:var(--ok);color:#06241c;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}
+.sm.d{background:var(--bad);color:#2b0610}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row small{color:var(--mut);display:block}
+#login{max-width:340px;margin:12vh auto;padding:20px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:760px){
+ .top{display:flex}
+ aside{position:fixed;z-index:7;top:0;bottom:0;left:0;transform:translateX(-100%);transition:transform .2s}
+ aside.open{transform:none}
+ main{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style></head>
+<body>
+<form id="login"><h2>অ্যাডমিন লগইন</h2><input id="le" type="email" placeholder="ইমেইল"><input id="lp" type="password" placeholder="পাসওয়ার্ড"><button class="btn" type="submit">লগইন</button></form>
+
+<div id="app" hidden>
+ <aside id="side">
+  <h1>অ্যাডমিন প্যানেল</h1>
+  <button class="on" data-p="dash">ড্যাশবোর্ড</button>
+  <button data-p="pk">প্যাকেজ</button>
+  <button data-p="od">অর্ডার ও ওয়ালেট</button>
+  <button data-p="st">সেটিংস</button>
+  <button id="out">লগআউট</button>
+ </aside>
+ <div style="flex:1;min-width:0">
+  <div class="top"><button id="burger" aria-label="মেনু খুলুন">☰</button><b>অ্যাডমিন প্যানেল</b></div>
+  <main>
+   <section class="pg on" id="dash"><h2>ড্যাশবোর্ড</h2>
+    <div class="cards">
+     <div class="stat"><b id="c1">0</b>মোট প্লেয়ার</div>
+     <div class="stat"><b id="c2">৳ 0</b>খরচ করা টাকা</div>
+     <div class="stat"><b id="c3">0</b>সম্পন্ন অর্ডার</div>
+     <div class="stat"><b id="c4">0</b>প্যাকেজ সংখ্যা</div>
+    </div></section>
+
+   <section class="pg" id="pk"><h2>প্যাকেজ</h2>
+    <form id="pf">
+     <label>প্যাকেজের নাম</label><input id="pn" required>
+     <label>দাম (টাকা)</label><input id="pp" type="number" min="1" required>
+     <label>ধরন</label><select id="pt"><option value="combo">কম্বো অফার</option><option value="vip">VIP বক্স</option><option value="mega">মেগা বক্স</option></select>
+     <label>বিবরণ</label><textarea id="pd" rows="3"></textarea>
+     <button class="btn" type="submit">প্যাকেজ যোগ করুন</button>
+    </form>
+    <div class="panel" id="pl"></div></section>
+
+   <section class="pg" id="od"><h2>অর্ডার ও ওয়ালেট</h2>
+    <h3 class="mut" style="margin-bottom:8px">ওয়ালেট রিকোয়েস্ট</h3><div class="panel" id="tl"></div>
+    <h3 class="mut" style="margin-bottom:8px">অর্ডার</h3><div class="panel" id="ol"></div></section>
+
+   <section class="pg" id="st"><h2>সেটিংস</h2>
+    <form id="sf">
+     <label>টেলিগ্রাম আইডি</label><input id="tg" placeholder="username">
+     <label>বিকাশ নম্বর</label><input id="bk">
+     <label>নগদ নম্বর</label><input id="ng">
+     <button class="btn" type="submit">সেটিংস সংরক্ষণ করুন</button>
+    </form></section>
+  </main>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// এখানে আপনার Firebase কনফিগুরেশন বসান
+const firebaseConfig={
+  apiKey:"AIzaSyAIB6SIIKxLRCrxRDW0Wyc8eP4G_ARjEtg",
+  authDomain:"ff-diamond-a2663.firebaseapp.com",
+  databaseURL:"https://ff-diamond-a2663-default-rtdb.firebaseio.com",
+  projectId:"ff-diamond-a2663",
+  storageBucket:"ff-diamond-a2663.firebasestorage.app",
+  messagingSenderId:"522995083122",
+  appId:"1:522995083122:web:291e207bdaa3c7689d5feb",
+  measurementId:"G-3JZDY91ZVQ"
+};
+// শুধু এই ইমেইল অ্যাডমিন প্যানেলে ঢুকতে পারবে (খালি রাখলে যেকোনো লগইন করা ইউজার ঢুকতে পারবে, তাই অবশ্যই বসান)
+const ADMIN_EMAIL="";
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.database();
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let U={},O={},P={},T={},started=false;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2800)}
+
+$('login').onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($('le').value.trim(),$('lp').value).catch(x=>toast(x.message))};
+$('out').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+ const ok=!!u&&(!ADMIN_EMAIL||u.email===ADMIN_EMAIL);
+ $('login').hidden=ok;$('app').hidden=!ok;
+ if(u&&!ok){auth.signOut();toast('এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই')}
+ if(ok)start();
+});
+
+document.querySelectorAll('aside [data-p]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('aside [data-p]').forEach(x=>x.classList.toggle('on',x==b));
+ document.querySelectorAll('.pg').forEach(s=>s.classList.toggle('on',s.id==b.dataset.p));
+ $('side').classList.remove('open');
+});
+$('burger').onclick=()=>$('side').classList.toggle('open');
+
+function start(){
+ if(started)return;started=true;
+ db.ref('users').on('value',s=>{U=s.val()||{};stats()});
+ db.ref('orders').on('value',s=>{O=s.val()||{};stats();drawO()});
+ db.ref('packages').on('value',s=>{P=s.val()||{};stats();drawP()});
+ db.ref('topups').on('value',s=>{T=s.val()||{};drawO()});
+ db.ref('settings').once('value',s=>{const v=s.val()||{};$('tg').value=v.telegram||'';$('bk').value=v.bkash||'';$('ng').value=v.nagad||''});
+}
+function stats(){
+ const o=Object.values(O);
+ $('c1').textContent=Object.keys(U).length;
+ $('c2').textContent='৳ '+o.reduce((a,x)=>a+(+x.price||0),0);
+ $('c3').textContent=o.filter(x=>x.status=='completed').length;
+ $('c4').textContent=Object.keys(P).length;
+}
+
+$('pf').onsubmit=e=>{e.preventDefault();
+ db.ref('packages').push({name:$('pn').value.trim(),price:+$('pp').value,type:$('pt').value,desc:$('pd').value.trim()})
+  .then(()=>{$('pf').reset();toast('প্যাকেজ যোগ হয়েছে')}).catch(x=>toast(x.message));
+};
+const TY={combo:'কম্বো',vip:'VIP',mega:'মেগা'};
+function drawP(){
+ $('pl').innerHTML=Object.entries(P).map(([id,p])=>`<div class="row"><div><b>${esc(p.name)}</b><small>${TY[p.type]||''} — ৳ ${esc(p.price)}</small></div><button class="sm d" onclick="delP('${id}')">মুছুন</button></div>`).join('')||'<p class="mut">এখনও কোনো প্যাকেজ নেই।</p>';
+}
+function delP(id){if(confirm('প্যাকেজটি মুছে ফেলবেন?'))db.ref('packages/'+id).remove()}
+
+function drawO(){
+ const t=Object.entries(T).sort((a,b)=>b[1].time-a[1].time);
+ $('tl').innerHTML=t.map(([id,x])=>`<div class="row"><div><b>${esc(x.name)} — ৳ ${esc(x.amount)}</b><small>${esc(x.method)}, ট্রানজেকশন: ${esc(x.trx)}</small></div>${x.status=='pending'?`<button class="sm" onclick="approve('${id}')">অনুমোদন</button>`:'<span class="mut">অনুমোদিত</span>'}</div>`).join('')||'<p class="mut">কোনো রিকোয়েস্ট নেই।</p>';
+ const o=Object.entries(O).sort((a,b)=>b[1].time-a[1].time);
+ $('ol').innerHTML=o.map(([id,x])=>`<div class="row"><div><b>${esc(x.package)} — ৳ ${esc(x.price)}</b><small>প্লেয়ার: ${esc(x.player)}<br>${new Date(x.time).toLocaleString('bn-BD')}</small></div>${x.status=='completed'?'<span class="mut">সম্পন্ন</span>':`<button class="sm" onclick="done('${id}')">সম্পন্ন করুন</button>`}</div>`).join('')||'<p class="mut">এখনও কোনো অর্ডার আসেনি।</p>';
+}
+const done=id=>db.ref('orders/'+id+'/status').set('completed');
+function approve(id){
+ const t=T[id];if(!t)return;
+ db.ref('users/'+t.uid+'/balance').transaction(b=>(b||0)+t.amount)
+  .then(()=>db.ref('topups/'+id+'/status').set('approved')).then(()=>toast('ব্যালেন্স যোগ হয়েছে')).catch(x=>toast(x.message));
+}
+
+$('sf').onsubmit=e=>{e.preventDefault();
+ db.ref('settings').set({telegram:$('tg').value.trim(),bkash:$('bk').value.trim(),nagad:$('ng').value.trim()})
+  .then(()=>toast('সেটিংস সংরক্ষিত হয়েছে')).catch(x=>toast(x.message));
+};
+</script></body></html>

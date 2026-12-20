@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>গেম টপ-আপ</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#150f33;--card:#221a4d;--line:#37296f;--ink:#f4f0ff;--mut:#a79fd0;--acc:#ffb21e;--ok:#2fd3a4}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px;line-height:1.5}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+header h1{font-size:1.2rem}#bal{color:var(--acc);font-weight:700;margin-left:10px}
+button,input,select{font:inherit;color:inherit}
+#authBtn{background:var(--acc);color:#2a1d00;border:0;border-radius:8px;padding:7px 16px;font-weight:700;cursor:pointer}
+main{max-width:720px;margin:0 auto;padding:16px}
+.banner{border-radius:18px;padding:28px 22px;background:linear-gradient(135deg,#4b2fb8,#7a3fd1 60%,#c45a9b)}
+.banner h2{font-size:1.9rem;line-height:1.2;margin-bottom:8px}.banner p{max-width:30ch;opacity:.92}
+.banner a{display:inline-block;margin-top:14px;color:#fff;font-weight:600}
+h2.sec{margin:28px 0 12px;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.card span{color:var(--acc);font-weight:700}
+.card.hot{border-color:var(--acc);grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}
+.mut{color:var(--mut)}.link{cursor:pointer;text-decoration:underline;margin-top:12px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;background:#1c1542;border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{background:none;border:0;color:var(--mut);cursor:pointer;padding:8px 10px}
+#plus{width:54px;height:54px;border-radius:50%;background:var(--ok);color:#06241c;font-size:2rem;font-weight:700;margin-top:-26px;border:4px solid var(--bg)}
+#plus[hidden]{display:none}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ov.on{display:flex}
+.box{background:var(--card);width:100%;max-width:480px;max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px;display:flex;flex-direction:column;gap:12px}
+@media(min-width:600px){.ov{align-items:center}.box{border-radius:20px}}
+.box input,.box select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%}
+.price{color:var(--acc);font-size:1.4rem;font-weight:700}
+.btn{background:var(--acc);color:#2a1d00;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row span{text-align:right;color:var(--mut);font-size:.9rem}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.on{opacity:1}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style></head>
+<body>
+<header><h1>গেম টপ-আপ</h1><div><span id="bal"></span> <button id="authBtn">লগইন</button></div></header>
+<main>
+ <section class="banner" id="home"><h2>পছন্দের প্যাকেজ, সরাসরি আপনার গেমে।</h2><p>ওয়ালেটে টাকা যোগ করুন, প্যাকেজ বেছে নিন, অর্ডার কনফার্ম করুন।</p><a id="sup" href="#" target="_blank" rel="noopener">টেলিগ্রামে সাপোর্ট নিন</a></section>
+ <h2 class="sec" id="mysterySec">মিস্ট্রি বক্স</h2><div class="grid" id="mystery"></div>
+ <h2 class="sec" id="comboSec">কম্বো অফার</h2><div class="grid" id="combos"></div>
+</main>
+<nav>
+ <button onclick="go('home')">হোম</button>
+ <button onclick="go('mysterySec')">মিস্ট্রি</button>
+ <button id="plus" hidden aria-label="ওয়ালেটে টাকা যোগ করুন">+</button>
+ <button onclick="go('comboSec')">কম্বো</button>
+ <button onclick="myOrders()">অর্ডার</button>
+</nav>
+<div class="ov" id="ov"><div class="box" id="mb"></div></div><div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// এখানে আপনার Firebase কনফিগুরেশন বসান
+const firebaseConfig={
+  apiKey:"AIzaSyAIB6SIIKxLRCrxRDW0Wyc8eP4G_ARjEtg",
+  authDomain:"ff-diamond-a2663.firebaseapp.com",
+  databaseURL:"https://ff-diamond-a2663-default-rtdb.firebaseio.com",
+  projectId:"ff-diamond-a2663",
+  storageBucket:"ff-diamond-a2663.firebasestorage.app",
+  messagingSenderId:"522995083122",
+  appId:"1:522995083122:web:291e207bdaa3c7689d5feb",
+  measurementId:"G-3JZDY91ZVQ"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.database();
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me=null,prof={},pkgs={},set={},mode='login',unsub=null;
+const WEEKLY={name:'১০ টাকার উইকলি মিস্ট্রি বক্স',price:10,desc:'প্রতি সপ্তাহে একটি সারপ্রাইজ রিওয়ার্ড। অর্ডার করতে লগইন করা থাকতে হবে।'};
+const go=i=>$(i).scrollIntoView();
+const modal=h=>{$('mb').innerHTML=h;$('ov').classList.add('on')},closeM=()=>$('ov').classList.remove('on');
+$('ov').onclick=e=>{if(e.target.id=='ov')closeM()};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2800)}
+
+auth.onAuthStateChanged(u=>{
+ me=u;$('authBtn').textContent=u?'লগআউট':'লগইন';$('plus').hidden=!u;
+ if(unsub){unsub();unsub=null}
+ if(u){const r=db.ref('users/'+u.uid),f=s=>{prof=s.val()||{};$('bal').textContent='৳ '+(prof.balance||0)};r.on('value',f);unsub=()=>r.off('value',f)}
+ else{prof={};$('bal').textContent=''}
+});
+$('authBtn').onclick=()=>me?auth.signOut():(mode='login',authM());
+
+db.ref('settings').on('value',s=>{set=s.val()||{};$('sup').href=set.telegram?'https://t.me/'+String(set.telegram).replace('@',''):'#'});
+db.ref('packages').on('value',s=>{pkgs=s.val()||{};draw()});
+const card=(id,p,x='')=>`<button class="card ${x}" data-id="${esc(id)}"><b>${esc(p.name)}</b><span>৳ ${esc(p.price)}</span></button>`;
+function draw(){
+ const L=Object.entries(pkgs);
+ $('mystery').innerHTML=card('weekly',WEEKLY,'hot')+L.filter(([,p])=>p.type=='vip'||p.type=='mega').map(([i,p])=>card(i,p)).join('');
+ $('combos').innerHTML=L.filter(([,p])=>p.type=='combo').map(([i,p])=>card(i,p)).join('')||'<p class="mut">এখনও কোনো কম্বো অফার যোগ হয়নি।</p>';
+}
+document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)detail(c.dataset.id)});
+
+function detail(id){
+ const p=id=='weekly'?WEEKLY:pkgs[id];if(!p)return;
+ modal(`<h3>${esc(p.name)}</h3><p class="mut">${esc(p.desc||'')}</p><p class="price">৳ ${esc(p.price)}</p>`+
+ (me?`<input id="pn" placeholder="প্লেয়ারের নাম বা আইডি"><button class="btn" onclick="order('${esc(id)}')">অর্ডার কনফার্ম</button>`
+    :`<button class="btn" onclick="mode='login';authM()">অর্ডার করতে লগইন করুন</button>`));
+}
+function order(id){
+ const p=id=='weekly'?WEEKLY:pkgs[id],n=$('pn').value.trim();
+ if(!n)return toast('প্লেয়ারের নাম লিখুন');
+ db.ref('users/'+me.uid+'/balance').transaction(b=>(b||0)>=p.price?b-p.price:undefined).then(r=>{
+  if(!r.committed)return toast('ব্যালেন্স কম। + বাটনে চেপে ওয়ালেটে টাকা যোগ করুন');
+  return db.ref('orders').push({uid:me.uid,player:n,package:p.name,price:+p.price,time:Date.now(),status:'pending'})
+   .then(()=>{closeM();toast('অর্ডার জমা হয়েছে')});
+ }).catch(e=>toast(e.message));
+}
+
+function authM(){
+ const L=mode=='login';
+ modal(`<h3>${L?'লগইন':'নতুন অ্যাকাউন্ট'}</h3>${L?'':'<input id="an" placeholder="আপনার নাম">'}<input id="ae" type="email" placeholder="ইমেইল"><input id="ap" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><button class="btn" onclick="doAuth()">${L?'লগইন':'অ্যাকাউন্ট খুলুন'}</button><p class="mut link" onclick="mode=(mode=='login'?'reg':'login');authM()">${L?'অ্যাকাউন্ট নেই? নতুন খুলুন':'অ্যাকাউন্ট আছে? লগইন করুন'}</p>`);
+}
+function doAuth(){
+ const e=$('ae').value.trim(),p=$('ap').value,n=mode=='login'?'':$('an').value.trim();
+ const t=mode=='login'?auth.signInWithEmailAndPassword(e,p)
+  :auth.createUserWithEmailAndPassword(e,p).then(c=>db.ref('users/'+c.user.uid).set({name:n,email:e,balance:0}));
+ t.then(closeM).catch(x=>toast(x.message));
+}
+
+$('plus').onclick=()=>modal(`<h3>ওয়ালেটে টাকা যোগ করুন</h3><p class="mut">বিকাশ: ${esc(set.bkash||'এখনও দেওয়া হয়নি')}<br>নগদ: ${esc(set.nagad||'এখনও দেওয়া হয়নি')}<br>যেকোনো একটি নম্বরে সেন্ড মানি করে নিচে তথ্য দিন।</p><input id="wa" type="number" min="1" placeholder="টাকার পরিমাণ"><select id="wm"><option>বিকাশ</option><option>নগদ</option></select><input id="wt" placeholder="ট্রানজেকশন আইডি"><button class="btn" onclick="topup()">রিকোয়েস্ট পাঠান</button>`);
+function topup(){
+ const a=+$('wa').value,t=$('wt').value.trim();
+ if(!(a>0)||!t)return toast('টাকার পরিমাণ ও ট্রানজেকশন আইডি দিন');
+ db.ref('topups').push({uid:me.uid,name:prof.name||'',amount:a,method:$('wm').value,trx:t,time:Date.now(),status:'pending'})
+  .then(()=>{closeM();toast('রিকোয়েস্ট জমা হয়েছে, অ্যাডমিন যাচাই করবেন')}).catch(e=>toast(e.message));
+}
+
+function myOrders(){
+ if(!me){mode='login';return authM()}
+ db.ref('orders').orderByChild('uid').equalTo(me.uid).once('value').then(s=>{
+  const o=Object.values(s.val()||{}).sort((a,b)=>b.time-a.time);
+  modal('<h3>আমার অর্ডার</h3>'+(o.map(x=>`<div class="row"><b>${esc(x.package)}</b><span>৳ ${esc(x.price)}<br>${x.status=='completed'?'সম্পন্ন':'প্রসেসিং'}<br>${new Date(x.time).toLocaleString('bn-BD')}</span></div>`).join('')||'<p class="mut">এখনও কোনো অর্ডার নেই।</p>'));
+ }).catch(e=>toast(e.message));
+}
+</script></body></html>
