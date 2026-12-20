@@ -108,8 +108,8 @@ const firebaseConfig = {
   measurementId: "G-3JZDY91ZVQ"
 };
 // শুধু এই ইমেইল অ্যাডমিন প্যানেলে ঢুকতে পারবে (খালি রাখলে যেকোনো লগইন করা ইউজার ঢুকতে পারবে, তাই অবশ্যই বসান)
-const ADMIN_EMAIL="";
-firebase.raselhkan042s@gmail.com(firebaseConfig);
+const ADMIN_EMAIL="raselhkan042s@gmail.com";
+firebase.(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let U={},O={},P={},T={},started=false;
@@ -118,7 +118,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTi
 $('login').onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($('le').value.trim(),$('lp').value).catch(x=>toast(x.message))};
 $('out').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{
- const ok=!!u&&(!ADMIN_EMAIL||u.email===ADMIN_HGFD);
+ const ok=!!u&&(!AMIN_EMAIL||u.email===AMIN_EMAIL);
  $('login').hidden=ok;$('app').hidden=!ok;
  if(u&&!ok){auth.signOut();toast('এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই')}
  if(ok)start();
