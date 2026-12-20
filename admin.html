@@ -118,7 +118,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTi
 $('login').onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($('le').value.trim(),$('lp').value).catch(x=>toast(x.message))};
 $('out').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{
- const ok=!!u&&(!ADMIN_EMAIL||u.email===ADMIN_EMAIL);
+ const ok=!!u&&(!ADMIN_EMAIL||u.email===ADMIN_HGFD);
  $('login').hidden=ok;$('app').hidden=!ok;
  if(u&&!ok){auth.signOut();toast('এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই')}
  if(ok)start();
